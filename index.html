@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Search Grid</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            font-family: "Helvetica Neue", Arial, sans-serif;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 50px;
+        }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            padding: 40px;
+            max-width: 1000px;
+        }
+
+        .card {
+            position: relative;
+            width: 260px;
+            height: 380px;
+            border-radius: 24px;
+            overflow: hidden;
+            background: #1a1a1a;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .bg-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .blurred-layer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40%;
+            background-size: cover;
+            background-position: bottom;
+            filter: blur(15px);
+            z-index: 1;
+            -webkit-mask-image: linear-gradient(to top, black 20%, transparent);
+            mask-image: linear-gradient(to top, black 20%, transparent);
+        }
+
+        .content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            z-index: 2;
+            background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+        }
+
+        .content h3 {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+            text-transform: capitalize;
+        }
+
+        .content p {
+            font-size: 0.85rem;
+            color: #ccc;
+            line-height: 1.3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mb-10">
+        <input type="text" 
+               id="inp"
+               placeholder="Search by name..." 
+               class="px-6 py-3 rounded-full outline-none bg-[#111] text-white border border-gray-800 focus:border-blue-500 transition-all w-80">
+    </div>
+
+    <div class="card-container" id="cardContainer"></div>
+
+    <script>
+        const users = [
+            { name: "Amisha Rathore", pic: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=500", bio: "silent chaos in a loud world | not for everyone" },
+            { name: "Kiara Mehta", pic: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=500", bio: "main character energy | coffee > everything" },
+            { name: "Isha Oberoi", pic: "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=500", bio: "walking through dreams in doc martens" },
+            { name: "Ojin Oklawa", pic: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=500", bio: "too glam to give a damn | filter free soul" },
+            { name: "Zoya Qureshi", pic: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=500", bio: "vintage souls & golden hour glows" },
+            { name: "Rhea Malhotra", pic: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=500", bio: "city lights and denim jackets" },
+            { name: "Sanya Verma", pic: "https://plus.unsplash.com/premium_photo-1724188383401-8364579c258a?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", bio: "poetry in motion | more than meets the eye" },
+            { name: "Aavya Singh", pic: "https://images.unsplash.com/photo-1589571894960-20bbe2828d0a?q=80&w=772&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", bio: "making every moment count | sunshine state" },
+            { name: "Myra Kapoor", pic: "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?q=80&w=500", bio: "wild flower in a desert | staying grounded" }
+        ];
+
+        const cardContainer = document.getElementById('cardContainer');
+        const inp = document.getElementById("inp");
+
+        function displayCards(usersList) {
+            if (!cardContainer) return;
+            cardContainer.innerHTML = "";
+
+            if (usersList.length === 0) {
+                cardContainer.innerHTML = `<p class="text-gray-500 col-span-3 text-center py-10">No users found.</p>`;
+                return;
+            }
+
+            usersList.forEach((item) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+
+                const img = document.createElement('img');
+                img.src = item.pic;
+                img.className = 'bg-img';
+                img.alt = item.name;
+
+                const blurLayer = document.createElement('div');
+                blurLayer.className = 'blurred-layer';
+                blurLayer.style.backgroundImage = `url(${item.pic})`;
+
+                const content = document.createElement('div');
+                content.className = 'content';
+
+                const name = document.createElement('h3');
+                name.textContent = item.name;
+
+                const bio = document.createElement('p');
+                bio.textContent = item.bio;
+
+                content.appendChild(name);
+                content.appendChild(bio);
+                card.appendChild(img);
+                card.appendChild(blurLayer);
+                card.appendChild(content);
+
+                cardContainer.appendChild(card);
+            });
+        }
+
+        if (cardContainer && inp) {
+            displayCards(users);
+
+            inp.addEventListener("input", function () {
+                const searchTerm = inp.value.toLowerCase().trim();
+                const filteredUsers = users.filter((item) => {
+                    return item.name.toLowerCase().includes(searchTerm);
+                });
+                displayCards(filteredUsers);
+            });
+        }
+    </script>
+</body>
+</html>
